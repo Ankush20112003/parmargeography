@@ -231,7 +231,7 @@ function buildCards(){
         <input class="note" id="note-${id}" type="text" maxlength="500">
       </div>`;
     list.appendChild(card);
-    $("check-"+id).addEventListener("change",()=>toggleTask(id));
+    $("check-"+id).addEventListener("change",(event)=>toggleTask(id,event.target.checked));
     $("note-"+id).addEventListener("input",e=>saveNote(id,e.target.value));
   });
 }
@@ -281,17 +281,39 @@ function setFilter(value){
   $("fltDone").classList.toggle("active",value==="done");
   renderAll();
 }
-async function toggleTask(id){
-  if(!cloudReady){$("check-"+id).checked=!!state[id]?.done;return;}
-  const previous=state[id]||{};
-  const done=!previous.done;
-  const updated={done,note:previous.note||"",completedAt:done?Date.now():null};
-  state[id]=updated;renderAll();setStatus(t().saving);
+async function toggleTask(id, requestedDone){
+  const checkbox = $("check-"+id);
+  const previous = {...(state[id] || {})};
+
+  if(!cloudReady){
+    checkbox.checked = !!previous.done;
+    setStatus(
+      lang === "hi"
+        ? "Firebase अभी कनेक्ट नहीं है। Authentication और Firestore Rules जाँचें।"
+        : "Firebase is not connected. Check Authentication and Firestore Rules.",
+      "error"
+    );
+    return;
+  }
+
+  const updated = {
+    done: !!requestedDone,
+    note: previous.note || "",
+    completedAt: requestedDone ? (previous.done ? previous.completedAt || Date.now() : Date.now()) : null
+  };
+
+  state[id] = updated;
+  renderAll();
+  setStatus(t().saving);
+
   try{
     await setDoc(doc(db,"geoTrackerTasks",String(id)),updated);
     setStatus(t().online,"online");
   }catch(error){
-    console.error(error);setStatus(t().error+error.message,"error");
+    console.error("Task save failed:", error);
+    state[id] = previous;
+    renderAll();
+    setStatus(t().error + error.message,"error");
   }
 }
 function saveNote(id,value){
