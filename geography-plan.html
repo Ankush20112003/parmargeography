@@ -1,0 +1,687 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15-Day Geography Study Tracker</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+  margin: 0;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 750px;
+}
+
+.header {
+  background: #fff;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  border: 1px solid #e2e8f0;
+  margin-bottom: 16px;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.lang-btn {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: .82rem;
+  white-space: nowrap;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: .88rem;
+  margin: 0 0 16px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@media(max-width:540px) {
+  .stats-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .header {
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 1.05rem;
+  }
+
+  .controls {
+    align-items: flex-start;
+  }
+}
+
+.stat-box {
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid #e2e8f0;
+}
+
+.stat-num {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.stat-num.hrs {
+  color: #d97706;
+}
+
+.stat-label {
+  font-size: .76rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.progress-wrap {
+  background: #e2e8f0;
+  height: 12px;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: #16a34a;
+  height: 100%;
+  width: 0%;
+  transition: width .3s ease;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.filters button {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: .85rem;
+}
+
+.filters button.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.reset-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: .8rem;
+}
+
+.task-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.task-card.revision {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.task-card.done {
+  opacity: .75;
+  background: #f1f5f9;
+}
+
+.task-card.done .task-title {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  cursor: pointer;
+  accent-color: #16a34a;
+  flex-shrink: 0;
+}
+
+.task-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+  align-items: center;
+}
+
+.badges-left {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.day-badge {
+  font-size: .78rem;
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.dur-badge {
+  font-size: .74rem;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.revision .day-badge {
+  background: #fde68a;
+  color: #92400e;
+}
+
+.comp-date {
+  font-size: .76rem;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.task-title {
+  font-weight: 600;
+  font-size: .98rem;
+  margin: 4px 0;
+}
+
+.task-sub {
+  font-size: .84rem;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.note-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: .82rem;
+  outline: none;
+}
+
+.note-input:focus {
+  border-color: #2563eb;
+}
+
+.footer {
+  text-align: center;
+  font-size: .78rem;
+  color: #94a3b8;
+  margin: 20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+
+    <div class="top-bar">
+      <h1 id="mainTitle"></h1>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()"></button>
+    </div>
+
+    <p class="subtitle" id="subTitle"></p>
+
+    <div class="stats-grid">
+
+      <div class="stat-box">
+        <div class="stat-num" id="pctText">0%</div>
+        <div class="stat-label" id="lblPct"></div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-num" id="doneCount">0 / 15</div>
+        <div class="stat-label" id="lblDone"></div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-num" id="pendingCount">15</div>
+        <div class="stat-label" id="lblPend"></div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-num hrs" id="remHours">38h 33m</div>
+        <div class="stat-label" id="lblHrs"></div>
+      </div>
+
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+  </div>
+
+  <div class="controls">
+
+    <div class="filters">
+      <button class="active" id="fltAll" onclick="setFilter('all',this)"></button>
+      <button id="fltPend" onclick="setFilter('pending',this)"></button>
+      <button id="fltDone" onclick="setFilter('done',this)"></button>
+    </div>
+
+    <button class="reset-btn" id="resetBtn" onclick="resetAll()"></button>
+
+  </div>
+
+  <div id="taskList"></div>
+
+  <div class="footer">
+    Mahender Study Tracker
+  </div>
+
+</div>
+
+<script>
+
+const ui = {
+
+  hi: {
+    title: "15-दिवसीय भूगोल (Geography) स्टडी प्लान",
+    sub: "टारगेट: 28 नवंबर – 12 दिसंबर 2026 | स्पीड: 1.5x (कुल ~38 घंटे 33 मिनट)",
+    btn: "🌐 English",
+    pct: "कुल प्रगति",
+    done: "पूरे हुए दिन",
+    pend: "बाकी दिन",
+    hrs: "बचे हुए घंटे (1.5x)",
+    fAll: "सभी (15)",
+    fPend: "बाकी (Pending)",
+    fDone: "पूरे हुए (Done)",
+    reset: "डेटा रीसेट करें",
+    ph: "यहाँ अपना नोट लिखें...",
+    pre: "✔ पूरा किया: ",
+    cfm: "क्या आप पूरा डेटा रीसेट करना चाहते हैं?",
+    rev: "रिवीज़न"
+  },
+
+  en: {
+    title: "15-Day Geography Study Plan",
+    sub: "Target: Nov 28 – Dec 12, 2026 | Speed: 1.5x (Total ~38h 33m)",
+    btn: "🌐 हिंदी",
+    pct: "Total Progress",
+    done: "Completed Days",
+    pend: "Remaining Days",
+    hrs: "Hours Left (1.5x)",
+    fAll: "All (15)",
+    fPend: "Pending",
+    fDone: "Completed",
+    reset: "Reset Data",
+    ph: "Write your notes here...",
+    pre: "✔ Completed: ",
+    cfm: "Reset all progress data?",
+    rev: "Revision"
+  }
+
+};
+
+const plan = [
+
+[181,0,"दिन 1 | 28 नवंबर","लेक्चर 1 और लेक्चर 2","कोर्स परिचय + अक्षांश और देशांतर","Day 1 | Nov 28","Lecture 1 & 2","Solar System + Latitude & Longitude"],
+
+[171,0,"दिन 2 | 29 नवंबर","लेक्चर 3 और लेक्चर 4","पृथ्वी की आंतरिक संरचना और प्लेट टेक्टोनिक्स","Day 2 | Nov 29","Lecture 3 & 4","Earth's Interior & Plate Tectonics"],
+
+[150,0,"दिन 3 | 30 नवंबर","लेक्चर 5 और लेक्चर 6","भू-आकृतिक प्रक्रियाएं और चट्टानें","Day 3 | Nov 30","Lecture 5 & 6","Geomorphic Processes & Rocks"],
+
+[162,0,"दिन 4 | 1 दिसंबर","लेक्चर 7 और लेक्चर 8","स्थलाकृतियां (Landforms) और वायुमंडल","Day 4 | Dec 1","Lecture 7 & 8","Landforms & Atmosphere"],
+
+[143,0,"दिन 5 | 2 दिसंबर","लेक्चर 9 और लेक्चर 10","संघनन-वर्षा और पवनें (Winds)","Day 5 | Dec 2","Lecture 9 & 10","Condensation, Precipitation & Winds"],
+
+[0,1,"दिन 6 | 3 दिसंबर","रिवीज़न डे (Revision Day)","लेक्चर 1–10 शॉर्ट नोट्स और PYQs","Day 6 | Dec 3","Revision Day","Revise Lectures 1–10 Notes & PYQs"],
+
+[159,0,"दिन 7 | 4 दिसंबर","लेक्चर 11 और लेक्चर 12","चक्रवात, महासागरीय धाराएं + भारत का परिचय","Day 7 | Dec 4","Lecture 11 & 12","Cyclone, Ocean Currents & Intro to India"],
+
+[156,0,"दिन 8 | 5 दिसंबर","लेक्चर 13 और लेक्चर 14","हिमालय पर्वत और प्रायद्वीपीय पठार","Day 8 | Dec 5","Lecture 13 & 14","The Himalayas & Peninsular Plateau"],
+
+[158,0,"दिन 9 | 6 दिसंबर","लेक्चर 15 और लेक्चर 16","मैदान व द्वीप और हिमालयी नदी तंत्र","Day 9 | Dec 6","Lecture 15 & 16","Plains, Islands & Himalayan Rivers"],
+
+[137,0,"दिन 10 | 7 दिसंबर","लेक्चर 17 और लेक्चर 18","प्रायद्वीपीय नदी तंत्र, बांध, झीलें, जलप्रपात","Day 10 | Dec 7","Lecture 17 & 18","Peninsular Rivers, Dams, Lakes & Waterfalls"],
+
+[157,0,"दिन 11 | 8 दिसंबर","लेक्चर 19 और लेक्चर 20","भारतीय मानसून और वन व घास के मैदान","Day 11 | Dec 8","Lecture 19 & 20","Indian Monsoon, Forests & Grasslands"],
+
+[0,1,"दिन 12 | 9 दिसंबर","रिवीज़न डे (Revision Day)","लेक्चर 11–20 रिवीज़न और मैप वर्क","Day 12 | Dec 9","Revision Day","Revise Lectures 11–20 & Map Work"],
+
+[147,0,"दिन 13 | 10 दिसंबर","लेक्चर 21 और लेक्चर 22","भारत की मिट्टियां और कृषि","Day 13 | Dec 10","Lecture 21 & 22","Soils of India & Agriculture"],
+
+[124,0,"दिन 14 | 11 दिसंबर","लेक्चर 23 और लेक्चर 24","खनिज संसाधन और परिवहन","Day 14 | Dec 11","Lecture 23 & 24","Mineral Resources & Transport"],
+
+[468,0,"दिन 15 | 12 दिसंबर","लेक्चर 25, 26 + शेष 4 प्रैक्टिस वीडियो","विश्व मानचित्र (World Mapping) और PYQ सेशन","Day 15 | Dec 12","Lecture 25, 26 + 4 Videos","World Mapping & Practice/PYQ Sessions"]
+
+];
+
+// Load saved data
+let state = {};
+
+try {
+  state = JSON.parse(localStorage.getItem("geoOneFile")) || {};
+} catch(e) {
+  state = {};
+}
+
+let lang = localStorage.getItem("geoLang") || "hi";
+if (!ui[lang]) lang = "hi";
+
+let filter = "all";
+
+const listEl = document.getElementById("taskList");
+
+// Duration formatter
+function fmt(minutes) {
+
+  if (minutes <= 0) {
+    return ui[lang].rev;
+  }
+
+  return `${Math.floor(minutes/60)}h ${String(minutes%60).padStart(2,"0")}m`;
+}
+
+// Create all task cards
+plan.forEach((p,index) => {
+
+  const id = index + 1;
+
+  const div = document.createElement("div");
+
+  div.className = "task-card" + (p[1] === 1 ? " revision" : "");
+  div.id = "c-" + id;
+
+  div.innerHTML = `
+    <input type="checkbox" id="cb-${id}" onchange="tgl(${id})">
+
+    <div class="task-content">
+
+      <div class="task-top">
+
+        <div class="badges-left">
+          <span class="day-badge" id="d-${id}"></span>
+          <span class="dur-badge" id="m-${id}"></span>
+        </div>
+
+        <span class="comp-date" id="t-${id}"></span>
+
+      </div>
+
+      <div class="task-title" id="h-${id}"></div>
+
+      <div class="task-sub" id="s-${id}"></div>
+
+      <input
+        class="note-input"
+        id="n-${id}"
+        type="text"
+        oninput="nt(${id},this.value)"
+      >
+
+    </div>
+  `;
+
+  listEl.appendChild(div);
+
+});
+
+// Language switch
+function toggleLang() {
+
+  lang = lang === "hi" ? "en" : "hi";
+
+  try {
+    localStorage.setItem("geoLang",lang);
+  } catch(e) {}
+
+  render();
+}
+
+// Save progress
+function save() {
+
+  try {
+    localStorage.setItem("geoOneFile",JSON.stringify(state));
+  } catch(e) {}
+
+  render();
+}
+
+// Checkbox change
+function tgl(id) {
+
+  if (!state[id]) {
+    state[id] = {d:0,ts:0,n:""};
+  }
+
+  state[id].d = document.getElementById("cb-"+id).checked ? 1 : 0;
+
+  state[id].ts = state[id].d ? Date.now() : 0;
+
+  save();
+}
+
+// Save notes
+function nt(id,value) {
+
+  if (!state[id]) {
+    state[id] = {d:0,ts:0,n:""};
+  }
+
+  state[id].n = value;
+
+  try {
+    localStorage.setItem("geoOneFile",JSON.stringify(state));
+  } catch(e) {}
+
+}
+
+// Filter tasks
+function setFilter(f,button) {
+
+  filter = f;
+
+  document.querySelectorAll(".filters button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  render();
+}
+
+// Reset all progress
+function resetAll() {
+
+  if (confirm(ui[lang].cfm)) {
+
+    state = {};
+
+    save();
+
+  }
+
+}
+
+// Main render function
+function render() {
+
+  const u = ui[lang];
+
+  const offset = lang === "hi" ? 2 : 5;
+
+  document.getElementById("mainTitle").innerText = u.title;
+  document.getElementById("subTitle").innerText = u.sub;
+  document.getElementById("langBtn").innerText = u.btn;
+
+  document.getElementById("lblPct").innerText = u.pct;
+  document.getElementById("lblDone").innerText = u.done;
+  document.getElementById("lblPend").innerText = u.pend;
+  document.getElementById("lblHrs").innerText = u.hrs;
+
+  document.getElementById("fltAll").innerText = u.fAll;
+  document.getElementById("fltPend").innerText = u.fPend;
+  document.getElementById("fltDone").innerText = u.fDone;
+  document.getElementById("resetBtn").innerText = u.reset;
+
+  let done = 0;
+  let remainingMinutes = 0;
+
+  plan.forEach((p,index) => {
+
+    const id = index + 1;
+
+    const s = state[id] || {d:0,ts:0,n:""};
+
+    const card = document.getElementById("c-"+id);
+
+    document.getElementById("d-"+id).innerText = p[offset];
+
+    document.getElementById("m-"+id).innerText = "⏱ " + fmt(p[0]);
+
+    document.getElementById("h-"+id).innerText = p[offset+1];
+
+    document.getElementById("s-"+id).innerText = p[offset+2];
+
+    document.getElementById("cb-"+id).checked = !!s.d;
+
+    document.getElementById("t-"+id).innerText =
+      (s.d && s.ts)
+      ? u.pre + new Date(s.ts).toLocaleString(
+          lang === "hi" ? "hi-IN" : "en-US",
+          {
+            day:"numeric",
+            month:"short",
+            hour:"2-digit",
+            minute:"2-digit"
+          }
+        )
+      : "";
+
+    const note = document.getElementById("n-"+id);
+
+    note.placeholder = u.ph;
+
+    if (document.activeElement !== note) {
+      note.value = s.n || "";
+    }
+
+    if (s.d) {
+
+      done++;
+
+      card.classList.add("done");
+
+    } else {
+
+      card.classList.remove("done");
+
+      remainingMinutes += p[0];
+
+    }
+
+    card.style.display =
+      (filter === "pending" && s.d) ||
+      (filter === "done" && !s.d)
+      ? "none"
+      : "flex";
+
+  });
+
+  const pending = 15 - done;
+
+  const percentage = Math.round((done/15)*100);
+
+  document.getElementById("pctText").innerText = percentage + "%";
+
+  document.getElementById("doneCount").innerText = `${done} / 15`;
+
+  document.getElementById("pendingCount").innerText = pending;
+
+  document.getElementById("remHours").innerText =
+    `${Math.floor(remainingMinutes/60)}h ${String(remainingMinutes%60).padStart(2,"0")}m`;
+
+  document.getElementById("progressBar").style.width = percentage + "%";
+
+}
+
+// Initial load
+render();
+
+</script>
+
+</body>
+</html>
